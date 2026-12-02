@@ -98,19 +98,6 @@
           },
           "description": "Detailed geographic address information"
         },
-        "geo_latitude": {
-          "type": ["null", "string"],
-          "description": "Geographic latitude of the event"
-        },
-        "geo_longitude": {
-          "type": ["null", "string"],
-          "description": "Geographic longitude of the event"
-        },
-        "meeting_url": {
-          "type": ["null", "string"],
-          "format": "uri",
-          "description": "Meeting URL for virtual events"
-        },
         "cover_url": {
           "type": ["null", "string"],
           "format": "uri",
