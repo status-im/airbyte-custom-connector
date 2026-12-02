@@ -26,14 +26,6 @@
           "format": "date-time",
           "description": "When the guest record was created"
         },
-        "custom_source": {
-          "type": ["null", "string"],
-          "description": "Custom source information"
-        },
-        "eth_address": {
-          "type": ["null", "string"],
-          "description": "Ethereum address of the guest"
-        },
         "invited_at": {
           "type": ["null", "string"],
           "format": "date-time",
@@ -44,73 +36,10 @@
           "format": "date-time",
           "description": "When the guest joined"
         },
-        "phone_number": {
-          "type": ["null", "string"],
-          "description": "Guest's phone number"
-        },
         "registered_at": {
           "type": ["null", "string"],
           "format": "date-time",
           "description": "When the guest registered"
-        },
-        "registration_answers": {
-          "type": ["null", "array"],
-          "items": {
-            "type": "object",
-            "properties": {
-              "label": {
-                "type": ["null", "string"],
-                "description": "Question label"
-              },
-              "answer": {
-                "type": ["null", "string"],
-                "description": "Guest's answer"
-              },
-              "question_id": {
-                "type": ["null", "string"],
-                "description": "Question ID"
-              },
-              "question_type": {
-                "type": ["null", "string"],
-                "description": "Type of question (dropdown, long-text, etc.)"
-              }
-            }
-          },
-          "description": "Registration question answers"
-        },
-        "solana_address": {
-          "type": ["null", "string"],
-          "description": "Solana address of the guest"
-        },
-        "user_api_id": {
-          "type": ["null", "string"],
-          "description": "User API ID"
-        },
-        "user_name": {
-          "type": ["null", "string"],
-          "description": "User's display name"
-        },
-        "user_email": {
-          "type": ["null", "string"],
-          "format": "email",
-          "description": "User's email address"
-        },
-        "user_first_name": {
-          "type": ["null", "string"],
-          "description": "User's first name"
-        },
-        "user_last_name": {
-          "type": ["null", "string"],
-          "description": "User's last name"
-        },
-        "name": {
-          "type": ["null", "string"],
-          "description": "Guest's name"
-        },
-        "email": {
-          "type": ["null", "string"],
-          "format": "email",
-          "description": "Guest's email"
         },
         "checked_in_at": {
           "type": ["null", "string"],
@@ -121,14 +50,9 @@
           "type": ["null", "string"],
           "description": "Guest ID"
         },
-        "user_id": {
+        "guest_key": {
           "type": ["null", "string"],
-          "description": "User ID"
-        },
-        "check_in_qr_code": {
-          "type": ["null", "string"],
-          "format": "uri",
-          "description": "QR code URL for check-in"
+          "description": "SHA-512 hex digest of the normalized email, or of the Luma user id when the email is missing. The raw identifier is not stored."
         },
         "event_tickets": {
           "type": ["null", "array"],
