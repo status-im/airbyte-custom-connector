@@ -12,6 +12,8 @@ from airbyte_cdk.sources.streams import Stream
 from airbyte_cdk.sources.streams.http import HttpStream
 from airbyte_cdk.models import ConfiguredAirbyteCatalog
 
+from .keep_fields import keep_event_record, keep_guest_record
+
 logger = logging.getLogger("airbyte")
 
 
@@ -131,7 +133,7 @@ class LumaEventsStream(LumaStream):
         data = response.json()
         if isinstance(data, dict) and 'entries' in data:
             for entry in data['entries']:
-                yield entry
+                yield keep_event_record(entry)
 
         self._apply_rate_limiting()
 
@@ -262,7 +264,7 @@ class LumaGuestsStream(LumaStream):
                 if event_api_id:
                     guest['event_api_id'] = event_api_id
                 guest_count += 1
-                yield guest
+                yield keep_guest_record(guest)
 
         if event_api_id:
             if event_api_id not in self._guest_counts:

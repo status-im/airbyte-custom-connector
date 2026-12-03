@@ -9,7 +9,9 @@ This connector extracts data from Luma's public API to sync event information an
 ### Output Streams
 
 1. **luma_events_stream** - Calendar events with details like name, description, location, and timing
-2. **luma_guests_stream** - Guest information for each event including registration details and check-in status
+2. **luma_guests_stream** - Guest information for each event including registration status and check-in time
+
+Before a record is emitted, only the fields listed in `source_luma_fetcher/keep_fields.py` are kept. A guest is stored as `guest_key`, a SHA-512 digest of the normalized email (or the Luma user id when the email is missing).
 
 ### Features
 
@@ -51,13 +53,13 @@ python main.py read --config sample_files/config-example.json --catalog sample_f
 
 ### Docker Setup
 ```bash
-docker build -t harbor.status.im/bi/airbyte/source-luma-fetcher:v2.0.0 .
+docker build -t harbor.status.im/bi/airbyte/source-luma-fetcher:v3.0.0 .
 ```
 
 ### Docker Commands
 ```bash
-docker run --rm harbor.status.im/bi/airbyte/source-luma-fetcher:v2.0.0 spec
-docker run --rm -v $(pwd)/sample_files:/sample_files harbor.status.im/bi/airbyte/source-luma-fetcher:v2.0.0 check --config /sample_files/config-example.json
-docker run --rm -v $(pwd)/sample_files:/sample_files harbor.status.im/bi/airbyte/source-luma-fetcher:v2.0.0 discover --config /sample_files/config-example.json
-docker run --rm -v $(pwd)/sample_files:/sample_files harbor.status.im/bi/airbyte/source-luma-fetcher:v2.0.0 read --config /sample_files/config-example.json --catalog /sample_files/configured_catalog.json
+docker run --rm harbor.status.im/bi/airbyte/source-luma-fetcher:v3.0.0 spec
+docker run --rm -v $(pwd)/sample_files:/sample_files harbor.status.im/bi/airbyte/source-luma-fetcher:v3.0.0 check --config /sample_files/config-example.json
+docker run --rm -v $(pwd)/sample_files:/sample_files harbor.status.im/bi/airbyte/source-luma-fetcher:v3.0.0 discover --config /sample_files/config-example.json
+docker run --rm -v $(pwd)/sample_files:/sample_files harbor.status.im/bi/airbyte/source-luma-fetcher:v3.0.0 read --config /sample_files/config-example.json --catalog /sample_files/configured_catalog.json
 ```
