@@ -1,38 +1,32 @@
-documentationUrl: https://www.reddit.com/dev/api/
+documentationUrl: https://github.com/ArthurHeitmann/arctic_shift/blob/master/api/README.md
 connectionSpecification:
   $schema: http://json-schema.org/draft-07/schema#
   title: Reddit Fetcher
+  description: "Reads recent posts and comments from the Arctic Shift public archive. A Reddit app is not required."
   type: object
   required:
-    - client_id
-    - client_secret
-    - username
     - subreddits
   additionalProperties: true
   properties:
-    client_id:
-      type: string
-      title: "Client ID"
-      description: "The Client ID (username) from the Reddit API"
-    client_secret:
-      type: string
-      title: "Client Secret"
-      description: "The Client Secret (password) from the Reddit API"
-      airbyte_secret: true
-    username:
-      type: string
-      title: "Username"
-      description: "The username of the Reddit account that has created the Client ID and Secret"
     subreddits:
       type: array
       title: "Subreddits"
-      description: "List of subreddits to monitor (e.g., ['privacy', 'technology', 'programming']). If provided, takes precedence over 'subreddit'."
+      description: "Subreddit names to read, without the r/ prefix. Example: privacy, technology, programming."
       items:
         type: string
       minItems: 1
       examples:
         - ["privacy", "technology", "programming"]
     keywords:
-        type: array
-        title: "Keywords"
-        description: "Keywords to search in the Subreddits posts"
+      type: array
+      title: "Keywords"
+      description: "Optional case-insensitive keywords matched against post titles and bodies. A post is emitted once per matching keyword on the search_posts stream."
+      items:
+        type: string
+    lookback_days:
+      type: integer
+      title: "Lookback days"
+      description: "How many days of posts and comments to read on each sync. Defaults to 1. Keep this small; the archive is a shared free service."
+      default: 1
+      minimum: 1
+      maximum: 31
