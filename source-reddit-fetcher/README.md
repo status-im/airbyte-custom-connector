@@ -1,59 +1,58 @@
 # Reddit Source
 
+Reads posts and comments from one or more subreddits. It does not use the Reddit Data API.
+
+Reddit closed self-serve app creation in November 2025, stopped taking new API requests on 31 October 2026, and is removing the remaining public API through March 2027. Unauthenticated `.json` listings and RSS feeds are already shut. This connector reads the [Arctic Shift](https://github.com/ArthurHeitmann/arctic_shift) public archive instead, which needs no app and no key.
+
+Arctic Shift is a volunteer service with no uptime guarantee. Each sync asks only for the configured lookback window, and requests are paced at under two per second.
 
 ## Usage
 
-This connector fetches information from one or multiple selected subreddits.
-
 ### Configuration
 
-The connector takes the following input:
+- `subreddits` — subreddit names, without the `r/` prefix
+- `keywords` — optional words or phrases matched against post titles and bodies
+- `lookback_days` — how many days to read on each sync (default 1, maximum 31)
 
-- `client_id` - Reddit's client ID for your account
-- `client_secret` - Reddit's client secret for your account
-- `username` - your Reddit username that has been used to generate the `client_id` and `client_secret`
-- `subreddits` - array of subreddit names to monitor (e.g., ["privacy", "technology", "programming"])
-- `keywords` - array of keyword to search in the subreddits posts.
+Older configs that still contain `client_id`, `client_secret`, and `username` keep working. Those fields are ignored.
 
-The connector will search for the Posts of the Last day.
+Each sync re-reads the whole lookback window. That covers posts and comments the archive ingests a little after they are created. Deduplicate on `id` downstream if the destination appends.
 
-#### Configuration Example
+Scores, upvote ratio, and comment counts are whatever the archive stored. On new posts those values are often still 0 or 1. `html_text` is empty: asking the archive to render HTML makes the query time out.
+
+#### Configuration example
 
 ```json
 {
-    "client_id": "your_reddit_client_id",
-    "client_secret": "your_reddit_client_secret", 
-    "username": "your_reddit_username",
-    "subreddits": ["privacy", "technology", "programming"],
-    "keywords": []
+    "subreddits": ["statusim"],
+    "keywords": ["wallet"],
+    "lookback_days": 1
 }
 ```
 
 ### Output
 
-The connector will return the following streams (one pair per subreddit):
+* **subreddit** — about page for each configured subreddit ([schema](./source_reddit_fetcher/schemas/subreddit.json))
+* **posts** — posts created during the lookback window ([schema](./source_reddit_fetcher/schemas/posts.json))
+* **comments** — comments created during the lookback window, including replies ([schema](./source_reddit_fetcher/schemas/comments.json))
+* **search_posts** — posts from that window whose title or body matches a keyword, one row per keyword ([schema](./source_reddit_fetcher/schemas/search_posts.json))
 
-* **Subreddit** - General information from each subreddit in the config ([schema][./source_reddit_fetcher/schemas/subreddit.json])
-* **Posts streams**: `posts_{subreddit_name}` - Contains posts from each subreddit ([schema](./source_reddit_fetcher/schemas/posts.json))
-* **SearchPosts streams**: Post containing the keywords set in parameters ([schema](./source_reddit_fetcher/schemas/search_posts.json.json))
-* **Comments streams**: `comments_{subreddit_name}` - Contains comments from posts in each subreddit ([schema](./source_reddit_fetcher/schemas/comments.json))
+A single word matches on word boundaries (`wallet` does not match `walletsomething`). A phrase, or a keyword that contains punctuation, is matched as a case-insensitive substring.
 
 ## Local development
 
 ### Prerequisites
 
-#### Activate Virtual Environment and install dependencies
-
-From this connector directory, create a virtual environment:
+From this connector directory:
 
 ```
 python -m venv .venv
-```
-
-```
 source .venv/bin/activate
 pip install -r requirements.txt
+pip install -e .
 ```
+
+`requirements.txt` only lists pandas. The Airbyte CDK is installed from `setup.py`.
 
 ### Locally running the connector
 
@@ -68,13 +67,8 @@ python main.py read --config sample_files/config-example.json --catalog sample_f
 
 ```bash
 docker build -t harbor.status.im/bi/airbyte/source-reddit-fetcher:dev .
-# Running the spec command against your patched connector
 docker run harbor.status.im/bi/airbyte/source-reddit-fetcher:dev spec
 ```
-
-#### Run
-
-Then run any of the connector commands as follows:
 
 #### Linux / MAC OS
 
@@ -82,7 +76,7 @@ Then run any of the connector commands as follows:
 docker run --rm harbor.status.im/bi/airbyte/source-reddit-fetcher:dev spec
 docker run --rm -v $(pwd)/sample_files:/sample_files harbor.status.im/bi/airbyte/source-reddit-fetcher:dev check --config /sample_files/config-example.json
 docker run --rm -v $(pwd)/sample_files:/sample_files harbor.status.im/bi/airbyte/source-reddit-fetcher:dev discover --config /sample_files/config-example.json
-docker run --rm -v $(pwd)/sample_files:/sample_files harbor.status.im/bi/airbyte/source-reddit-fetcher:dev read --config /sample_files/config-example.json --catalog /sample_files/configured_catalog.json  
+docker run --rm -v $(pwd)/sample_files:/sample_files harbor.status.im/bi/airbyte/source-reddit-fetcher:dev read --config /sample_files/config-example.json --catalog /sample_files/configured_catalog.json
 ```
 
 ### Windows
