@@ -54,7 +54,7 @@ class User(DiscourseStream):
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
-        self._next_page = 0  # Instance attribute for pagination
+        self._next_page = 1
 
     @property
     def use_cache(self) -> bool:
@@ -70,14 +70,17 @@ class User(DiscourseStream):
 
 
     def next_page_token(self, response: requests.Response) -> Optional[Mapping[str, Any]]:
-        next_page = {"page": self._next_page} if len(response.json()) > 0 else None
-        return next_page
+        if len(response.json()) == 0:
+            return None
+        self._next_page += 1
+        return {"page": self._next_page}
 
 
     def request_params(self, stream_state, stream_slice = None, next_page_token = None):
         params = {
             "order": "created",
-            "asc": "true"
+            "asc": "true",
+            "page": self._next_page,
         }
         if next_page_token:
             params.update(next_page_token)
@@ -93,7 +96,6 @@ class User(DiscourseStream):
             logger.debug("Response %s", elt)
             user = { key : elt.get(key) for key in USER_KEYS }
             yield user
-        self._next_page = self._next_page + 1
 
 
 class UserAction(HttpSubStream):
@@ -126,8 +128,7 @@ class UserAction(HttpSubStream):
         Fetch all actions per user (no filter), then filter locally.
         This reduces API calls by 3x compared to separate calls per action type.
         """
-        # Reset parent's pagination state so we get ALL users
-        self.parent._next_page = 0
+        self.parent._next_page = 1
 
         user_count = 0
         for parent_slice in super().stream_slices(sync_mode=SyncMode.full_refresh):
