@@ -15,7 +15,17 @@ from airbyte_cdk.sources.streams.http.auth import BasicHttpAuthenticator
 
 logger = logging.getLogger("airbyte")
 
-FIELDS_PARAMS = "id,firstName,lastName,displayedName,division,team,department,customENSUsername,customStatusPublicKey,customGitHubusername,customDiscordUsername,twitterFeed,supervisor,hireDate,bestEmail,city,country,jobTitle"
+EMPLOYEE_DETAIL_FIELDS = (
+    "id",
+    "division",
+    "team",
+    "customGitHubusername",
+)
+FIELDS_PARAMS = ",".join(EMPLOYEE_DETAIL_FIELDS)
+
+
+def _keep_fields(record: Mapping[str, Any], fields: Tuple[str, ...]) -> Mapping[str, Any]:
+    return {field: record.get(field) for field in fields}
 
 class CustomBambooHrStream(HttpStream, ABC):
     url_base = "https://api.bamboohr.com/api/gateway.php/"
@@ -43,10 +53,10 @@ class Employees(CustomBambooHrStream):
         return f"{self.organisation}/v1/employees/directory"
 
     def parse_response(self, response: requests.Response, **kwargs) -> Iterable[Mapping]:
-        logger.info("Response: %s - %s", response.status_code, response.json())
+        logger.info("Directory response: %s", response.status_code)
         data = response.json()
-        for e in data.get("employees"):
-            yield e
+        for employee in data.get("employees") or []:
+            yield {"id": employee.get("id")}
 
 class EmployeesDetails(HttpSubStream, Employees):
     primary_key = "id"
@@ -60,9 +70,7 @@ class EmployeesDetails(HttpSubStream, Employees):
         return f"{self.organisation}/v1/employees/{employee_id}?fields={FIELDS_PARAMS}"
 
     def parse_response(self, response: requests.Response, **kwargs) -> Iterable[Mapping]:
-        logger.debug("Response: %s",response.json())
-        data = response.json()
-        yield data
+        yield _keep_fields(response.json(), EMPLOYEE_DETAIL_FIELDS)
 
 
 
