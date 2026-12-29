@@ -4,15 +4,6 @@
   "properties": {
     "id": {
       "type": ["null", "string"]
-    },
-    "firstName": {
-      "type": ["null", "string"]
-    },
-    "lastName": {
-      "type": ["null", "string"]
-    },
-    "division": {
-      "type": ["null", "string"]
     }
   }
 }

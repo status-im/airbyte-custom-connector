@@ -5,63 +5,14 @@
     "id": {
       "type": ["null", "string"]
     },
-    "firstName": {
-      "type": ["null", "string"]
-    },
-    "lastName": {
-      "type": ["null", "string"]
-    },
-    "preferredName": {
-      "type": ["null", "string"]
-    },
-    "displayedName": {
-      "type": ["null", "string"]
-    },
     "division": {
       "type": ["null", "string"]
     },
     "team": {
       "type": ["null", "string"]
     },
-    "department": {
-      "type": ["null", "string"]
-    },
-    "customENSUsername": {
-      "type": ["null", "string"]
-    },
-    "customStatusPublicKey": {
-      "type": ["null", "string"]
-    },
     "customGitHubusername": {
       "type": ["null", "string"]
-    },
-    "customDiscordUsername": {
-      "type": ["null", "string"]
-    },
-    "twitterFeed": {
-      "type": ["null", "string"]
-    },
-    "supervisor": {
-      "type": ["null", "string"]
-    },
-    "hireDate":{
-      "type": ["null", "string"],
-      "format": "date-time"
-    },
-    "bestEmail": {
-      "type": ["null", "string"],
-      "format": "email"
-    },
-    "city": {
-      "type": ["null", "string"]
-    },
-    "country": {
-      "type": ["null", "string"]
-    },
-    "jobTitle": {
-      "type": ["null", "string"]
-    }
     }
   }
-
-
+}
